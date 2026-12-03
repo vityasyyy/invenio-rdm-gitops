@@ -11,7 +11,6 @@ resources:
   - resources/invenio-deployment.yaml
   - resources/invenio-worker-deployment.yaml
   - resources/invenio-scheduler-deployment.yaml
-  - resources/invenio-setup-job.yaml
   - resources/invenio-ingressroute.yaml
   - resources/invenio-hpa.yaml
   - resources/invenio-pdb.yaml
