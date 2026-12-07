@@ -32,6 +32,11 @@ spec:
           - name: alertname
             value: InfoInhibitor
         continue: false
+      - receiver: blackhole
+        matchers:
+          - name: severity
+            value: info
+        continue: false
       - receiver: discord-critical
         matchers:
           - name: severity

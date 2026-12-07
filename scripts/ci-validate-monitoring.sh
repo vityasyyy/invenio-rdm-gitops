@@ -250,6 +250,9 @@ if cr is not None:
                 err(f"{hb} must route to the blackhole receiver (no route found)")
             elif hbr[0].get("receiver") != "blackhole":
                 err(f"{hb} must not route to Discord (found receiver {hbr[0].get('receiver')!r})")
+        info_routes = [r for r in cr_route["routes"] if _matchers(r).get("severity") == "info"]
+        if not info_routes or info_routes[0].get("receiver") != "blackhole":
+            err("severity=info alerts must route to the blackhole receiver so info noise does not fall through to discord-warning")
         for r in cr_route["routes"]:
             if r.get("receiver") not in cr_receivers:
                 err(f"CR route references unknown receiver {r.get('receiver')!r}")
