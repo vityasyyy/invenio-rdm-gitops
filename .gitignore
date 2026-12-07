@@ -11,6 +11,8 @@ kubeconfig*
 kustomize
 rendered/
 .worktrees/
+__pycache__/
+*.pyc
 
 # Local experiment credentials and seed artifacts
 invenio-token.txt

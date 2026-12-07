@@ -1,0 +1,72 @@
+version: "3"
+
+vars:
+  MONITORING_DIR: k8s/infra/monitoring
+
+tasks:
+  default:
+    desc: List available tasks
+    cmds:
+      - task --list
+
+  lint:
+    desc: Lint YAML manifests under argocd/ and k8s/
+    cmds:
+      - yamllint argocd/ k8s/
+
+  test:
+    desc: Run all Python contract and verifier unit tests
+    cmds:
+      - python3 -m unittest discover -s scripts/tests
+
+  validate-velero:
+    desc: Validate Velero resource ownership and backup budget
+    cmds:
+      - python3 scripts/ci-validate-velero.py
+
+  validate-monitoring:
+    desc: Validate Prometheus rules, Alertmanager routing, and Grafana dashboards
+    cmds:
+      - |
+        python3 -c "import yaml; d=yaml.safe_load(open('{{.MONITORING_DIR}}/resources/alerts.yaml')); yaml.safe_dump({'groups': d['spec']['groups']}, open('/tmp/rules-check.yaml','w'))"
+        promtool check rules /tmp/rules-check.yaml
+      - python3 scripts/ci-stub-receivers.py
+      - amtool check-config /tmp/am-merged-check.yaml
+      - bash scripts/ci-validate-monitoring.sh
+
+  kustomize-check:
+    desc: Verify key Kustomize overlays render cleanly
+    cmds:
+      - kustomize build k8s/apps/invenio >/dev/null
+      - kustomize build k8s/infra/monitoring >/dev/null
+      - kustomize build k8s/infra/argocd >/dev/null
+      - kustomize build k8s/infra/security >/dev/null
+
+  render:
+    desc: Render all ArgoCD Application manifests into rendered/
+    cmds:
+      - bash scripts/ci-render-manifests.sh
+
+  validate-all:
+    desc: Run the core local CI validation suite sequentially
+    cmds:
+      - task: lint
+      - task: validate-velero
+      - task: test
+      - task: validate-monitoring
+      - task: kustomize-check
+
+  rotate-ghcr:
+    desc: Reseal GHCR pull and ArgoCD Image Updater secrets from secrets/ghcr/
+    cmds:
+      - ./scripts/generate-sealed-secrets.sh ghcr image-updater
+
+  argocd-status:
+    desc: Show live ArgoCD Application sync, health, and operation state
+    cmds:
+      - kubectl get applications -n argocd -o custom-columns=NAME:.metadata.name,SYNC:.status.sync.status,HEALTH:.status.health.status,OP:.status.operationState.phase,REV:.status.sync.revision
+
+  alerts-active:
+    desc: List currently active Alertmanager alerts
+    cmds:
+      - kubectl -n monitoring exec statefulset/alertmanager-monitoring-kube-prometheus-alertmanager -c alertmanager -- wget -qO- http://localhost:9093/api/v2/alerts
