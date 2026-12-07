@@ -24,8 +24,7 @@ Open this file in Vim/Neovim and run `:MarkdownPreview`. Diagrams use Mermaid; t
 15. [Security and access boundaries](#15-security-and-access-boundaries)
 16. [GitOps, hardcoding and direct operations](#16-gitops-hardcoding-and-direct-operations)
 17. [Designing valid ArgoCD experiments](#17-designing-valid-argocd-experiments)
-18. [Dated findings and remaining work](#18-dated-findings-and-remaining-work)
-19. [Troubleshooting and glossary](#19-troubleshooting-and-glossary)
+18. [Troubleshooting and glossary](#18-troubleshooting-and-glossary)
 
 ## 1. The essential mental model
 
@@ -66,13 +65,12 @@ Helm values and/or compose `resources/` with Kustomize; `patches/` applies only
 when referenced. Terraform provisions external Cloudflare resources separately
 from the cloudflared workload. See [operations](operations.md) for checks.
 
-### Source, generated and legacy material
+### Source and generated material
 
 | Class | Paths | Meaning |
 | --- | --- | --- |
 | Source of truth | `argocd/`, `k8s/`, `external-lb/`, `docker/ugm/`, `app_data/`, `assets/`, `static/`, `templates/`, `translations/`, `scripts/`, `.github/workflows/` | Hand-edited and reviewed. Changes reach the cluster through ArgoCD or an image build. |
 | Generated or runtime-only | `rendered/` (gitignored CI output), Kubernetes Secrets produced by Sealed Secrets, Velero `Backup`/`Restore` objects, CNPG `Backup` objects and PVCs, MinIO objects, application data, and an Image Updater override written through the ArgoCD API | Not committed as desired state. Inspect ownership before changing it; a controller may recreate or overwrite it. |
-| Legacy / historical | `docs/cluster-assessment-*.md`, `docs/plans/completed/`, `site/.gitkeep` | Dated evidence or placeholders, not current configuration. Use the current source and live checks for storage layout. |
 
 An image-baked configuration change, such as `docker/ugm/invenio.cfg`, requires a new image and deployment. A manifest-only change, an application ConfigMap change, or a live image-updater override follows a different path and does not necessarily rebuild the image.
 
@@ -739,70 +737,11 @@ The experiment needs a verified reset procedure, repetitions, defined success/fa
 
 ### Deployment verification and its limits
 
-The revision-aware verifier addresses #109 by deriving the Application inventory from Git, checking each Git/chart source revision, waiting for requested or running operations, inspecting relevant operation/hook failures, and requiring three clean observations 30 seconds apart. Requests and the overall wait are bounded; per-Application diagnostics appear in the workflow summary. Historical terminal operations targeting another revision are reported separately, not mistaken for current failures. Superseded runs cannot pass by accepting a different commit.
+The revision-aware verifier derives the Application inventory from Git, checks each Git/chart source revision, waits for requested or running operations, inspects relevant operation/hook failures, and requires three clean observations 15 seconds apart. Requests and the overall wait are bounded; per-Application diagnostics appear in the workflow summary. Historical terminal operations targeting another revision are reported separately, not mistaken for current failures. Superseded runs cannot pass by accepting a different commit.
 
 This still verifies configuration convergence, not every application capability. Check the intended live fields and functional operation as well: a green workflow alone cannot prove queue progress, correct vocabulary contents, file consistency or successful recovery.
 
-## 18. Dated findings and remaining work
-
-**This is a 20–21 October 2026 audit snapshot, retained for history. Current
-operations, placement and experiment readiness are in
-[current verified state](current-state.md).**
-
-| Area | Observation and limitation |
-| --- | --- |
-| Nodes | Three Ready, no reported memory/disk/PID pressure in the audit snapshot |
-| Workloads | No unready workload in the audit snapshot; this is not a health guarantee |
-| Metrics | The required scrape jobs were present and no active target was down in the 21 October read-only query |
-| PostgreSQL | Historical: the five-field schedule ran hourly. Corrected on 25 October to a six-field daily 02:00 schedule; see current state. |
-| Velero | Backup location Available. `weekly-infra-backup-20261018030030` was PartiallyFailed with 4 errors and 58 warnings; a later manual production Backup and the canary Backup completed. No successful actual weekly run was demonstrated. |
-| OpenSearch | Single node, yellow, active primaries but unassigned replicas; no search HA |
-| Redis | Approximately 272MiB used of 512MiB maxmemory; zero recorded evictions; `allkeys-lru` still risky for shared broker/session/cache |
-| NFS | Approximately 25.3GiB available, 63% used at the 20 October snapshot; shared with every `btd-nfs` claim |
-| Recent events | Cross-component probe/cache timeouts recovered; cause not established |
-| Image Updater | No active image override (`imagesManaged: 0`) at the 21 October snapshot; an earlier restart is historical, not an active crash-loop claim |
-| Retained storage | Earlier drill cleanup intentionally preserved Released/Retain PVs and backing directories; exact inventory is dated evidence, not a cleanup authorization |
-
-### Issue interpretation at the audit
-
-| Issue | Assessment |
-| --- | --- |
-| #104 | Scrape wiring is present and required jobs were observed; evidence supports closing it with the live target inventory. |
-| #91 | The original zero-Backup/plugin-crashloop symptom is superseded by #139; the remaining weekly `PartiallyFailed` run is not a separate #91 root cause. |
-| #109 | Active: deploy verification still samples a single all-green state, times out at five minutes, and is not hook- or revision-aware. |
-| #139 | Partly completed: ownership, native DB restore, canary file restore and monitoring are verified. A private draft with a deterministic 64 KiB file is approved but its upload/save ID and seeded restore are pending; host/NFS evidence and independent DR also remain open. Split rather than close. |
-| #140 | Initial Loki/Alloy restoration is verified; sustained natural-reconnect and authenticated Grafana query proof remain open. |
-| #145 | Software/alert work and FIRING/RESOLVED delivery are verified; external IT restart-policy prevention is outside the repository. Close candidate for the software scope. |
-| #161 | Vocabulary API/index repair is verified; owner browser confirmation and durable bulk-queue backlog handling remain open. Keep open and split the queue work. |
-| #163 | This documentation change: README/guide alignment. Close only after the PR and required checks pass. |
-
-Open issues are neither untouched failures nor all stale. They need evidence-backed reconciliation, not blanket closure. An assessment here is a dated snapshot; re-check the issue's own acceptance criteria before closing it.
-
-The table above preserves the historical audit assessment. By 29 October, the
-seed's source linkage and revision/hook-aware deployment verifier were delivered;
-#204 additionally verified suspended file-backup deployment. These supersede the
-table's pending-seed and old-verifier descriptions, not its unresolved recovery
-or external-IT gates. Current state and GitHub acceptance criteria take precedence.
-
-### Readiness priorities
-
-The current gates are maintained in
-[current state](current-state.md#experiment-readiness). The critical path is:
-
-1. Seed the private draft and deterministic 64 KiB file; prove isolated recovery and
-   reset.
-2. Provision two real-Invenio environments and a reviewed live measurement adapter.
-3. Freeze the HPA-control method and obtain owner/supervisor approval.
-4. Verify the 1 November weekly Velero run and the 26 October daily CNPG run.
-5. Obtain audit, SMTP, capacity/NTP and maintenance evidence from university IT.
-6. Add an independent copy of MinIO file/backup data.
-
-Private draft/file recovery, published-record recovery and independent storage
-disaster recovery are different claims. Shared NFS/MinIO failure experiments remain
-excluded; host maintenance requires university coordination. SMTP remains a separate
-unavailable capability even though manually confirmed account login works.
-
-## 19. Troubleshooting and glossary
+## 18. Troubleshooting and glossary
 
 ### Follow the failing boundary
 

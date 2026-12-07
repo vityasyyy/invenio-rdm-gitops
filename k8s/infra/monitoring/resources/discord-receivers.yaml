@@ -4,7 +4,7 @@ metadata:
   name: discord-receivers
   namespace: monitoring
 spec:
-  # Self-contained tier routing (Branch A). The operator appends this route as
+  # Self-contained tier routing. The operator appends this route as
   # a first-level child of the base root; with alertmanagerConfigMatcherStrategy
   # None (see values.yaml) it applies cluster-wide, not just namespace monitoring.
   # CRD camelCase: groupBy/groupWait/groupInterval/repeatInterval/matchers.

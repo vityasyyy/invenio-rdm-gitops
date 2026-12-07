@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Build a merged Alertmanager config for `amtool check-config`.
 
-Mirrors the operator merge (Branch A, matcher strategy None): the base root
+Mirrors the operator merge (matcher strategy None): the base root
 route from k8s/infra/monitoring/values.yaml
 (alertmanager.config.{global,route,inhibit_rules}, root-only, receiver null)
 plus the discord-receivers AlertmanagerConfig CR's `spec.route` appended as a

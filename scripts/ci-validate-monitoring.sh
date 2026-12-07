@@ -311,8 +311,7 @@ if os.path.exists(os.path.join(mon, "invenio-servicemonitor.yaml")):
 if "invenio-servicemonitor.yaml" in kus:
     err("kustomization.yaml must not list invenio-servicemonitor.yaml")
 
-# Issue #105: every new scrape is wired in source (render-grep proof lives in
-# WORKER-REPORT.md; these assertions pin the source keys so regressions fail CI).
+# Verify every required scrape target is wired in source so regressions fail CI.
 def _load(rel):
     with open(os.path.join(REPO_ROOT, rel)) as fh:
         return yaml.safe_load(fh)
