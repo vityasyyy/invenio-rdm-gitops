@@ -25,6 +25,22 @@ class SchedulerSafetyTests(unittest.TestCase):
         self.assertEqual(args[:4], ["celery", "-A", "invenio_app.celery", "beat"])
         self.assertIn("invenio_jobs.services.scheduler:RunScheduler", args)
 
+    def test_scheduler_cpu_limit_avoids_cfs_probe_throttling(self):
+        resources = self.deployment["spec"]["template"]["spec"]["containers"][0]["resources"]
+
+        def millicores(quantity):
+            text = str(quantity)
+            if text.endswith("m"):
+                return int(text[:-1])
+            return int(float(text) * 1000)
+
+        self.assertEqual(millicores(resources["requests"]["cpu"]), 100)
+        self.assertGreaterEqual(
+            millicores(resources["limits"]["cpu"]),
+            1000,
+            "500m CFS quota throttles periodic 60s livenessProbe/beat bursts into CPUThrottlingHigh",
+        )
+
 
 if __name__ == "__main__":
     unittest.main()

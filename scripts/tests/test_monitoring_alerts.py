@@ -501,6 +501,78 @@ class MonitoringAlertTests(unittest.TestCase):
             with self.subTest(message=message):
                 self.assertEqual(render(message, annotations), expected)
 
+    @unittest.skipUnless(shutil.which("amtool"), "amtool is not installed")
+    def test_alertmanager_routes_info_alerts_to_blackhole(self):
+        stub = subprocess.run(
+            ["python3", str(ROOT / "scripts/ci-stub-receivers.py")],
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        self.assertEqual(stub.returncode, 0, stub.stdout + stub.stderr)
+
+        cases = [
+            (
+                ["alertname=CPUThrottlingHigh", "severity=info", "namespace=invenio"],
+                "blackhole",
+            ),
+            (
+                ["alertname=Invenio5xxRatioHigh", "severity=warning", "namespace=invenio"],
+                "discord-warning",
+            ),
+            (
+                ["alertname=TraefikServiceDown", "severity=critical", "namespace=invenio"],
+                "discord-critical",
+            ),
+        ]
+        for labels, expected_receiver in cases:
+            with self.subTest(labels=labels):
+                result = subprocess.run(
+                    [
+                        "amtool",
+                        "config",
+                        "routes",
+                        "test",
+                        "--config.file=/tmp/am-merged-check.yaml",
+                        *labels,
+                    ],
+                    capture_output=True,
+                    text=True,
+                    check=False,
+                )
+                self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+                self.assertEqual(result.stdout.strip(), expected_receiver)
+
+    def test_alertmanager_inhibits_info_alerts_via_info_inhibitor(self):
+        values = yaml.safe_load((MONITORING / "values.yaml").read_text())
+        inhibit_rules = values["alertmanager"]["config"]["inhibit_rules"]
+        self.assertTrue(
+            any(
+                'alertname="InfoInhibitor"' in (rule.get("source_matchers") or [])
+                and 'severity="info"' in (rule.get("target_matchers") or [])
+                and "namespace" in (rule.get("equal") or [])
+                for rule in inhibit_rules
+            ),
+            "Alertmanager must define an InfoInhibitor rule matching severity=info on namespace",
+        )
+
+    def test_ingressroutes_use_traefik_v3_header_regexp_matcher(self):
+        ingress_routes = sorted((ROOT / "k8s").rglob("*.yaml"))
+        bad_matches = []
+        for path in ingress_routes:
+            for doc in yaml.safe_load_all(path.read_text()):
+                if not isinstance(doc, dict) or doc.get("kind") != "IngressRoute":
+                    continue
+                for route in (doc.get("spec") or {}).get("routes") or []:
+                    match = route.get("match", "")
+                    if "HeadersRegexp(" in match:
+                        bad_matches.append((str(path.relative_to(ROOT)), match))
+        self.assertEqual(
+            bad_matches,
+            [],
+            f"Traefik v3 rejects HeadersRegexp(); use HeaderRegexp(): {bad_matches}",
+        )
+
 
 if __name__ == "__main__":
     unittest.main()

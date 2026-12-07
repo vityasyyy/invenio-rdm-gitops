@@ -420,13 +420,15 @@ spec:
             100 * (
               sum(rate(traefik_service_requests_total{code="404"}[5m])) /
               clamp_min(sum(rate(traefik_service_requests_total[5m])), 0.001)
-            ) > 5
-          for: 5m
+            ) > 20
+            and on()
+            sum(increase(traefik_service_requests_total{code="404"}[5m])) >= 25
+          for: 10m
           labels:
-            severity: critical
+            severity: warning
           annotations:
-            summary: "Traefik 404 rate is above 5%"
-            description: "High proportion of 404 responses from Traefik. Check IngressRoute, network policies, and service endpoints."
+            summary: "Traefik 404 rate is above 20%"
+            description: "More than 20% of Traefik responses (at least 25 in 5m) returned 404 for 10m. Check IngressRoute, network policies, and service endpoints."
             runbook_url: "https://github.com/vityasyyy/invenio-rdm-gitops/blob/main/README.md#incident-triage"
             dashboard: "https://grafana.vityasy.me/d/overview-invenio-rdm"
     - name: platform-self

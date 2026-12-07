@@ -31,7 +31,7 @@ spec:
   entryPoints:
     - web
   routes:
-    - match: Host(`argocd.vityasy.me`) && HeadersRegexp(`Content-Type`, `^application/grpc-web`)
+    - match: Host(`argocd.vityasy.me`) && HeaderRegexp(`Content-Type`, `^application/grpc-web`)
       kind: Rule
       priority: 10
       services:

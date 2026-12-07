@@ -139,6 +139,11 @@ alertmanager:
         target_matchers:
           - severity=~"warning|info"
         equal: [alertname, namespace]
+      - source_matchers:
+          - alertname="InfoInhibitor"
+        target_matchers:
+          - severity="info"
+        equal: [namespace]
     receivers:
       - name: "null"
 

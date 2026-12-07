@@ -70,3 +70,37 @@ tests:
       - eval_time: 15m
         alertname: PodCrashLoopingWithDown
         exp_alerts: []
+
+  - name: low-volume 404 scanner noise stays quiet
+    interval: 1m
+    input_series:
+      - series: 'traefik_service_requests_total{exported_service="invenio-invenio-api",code="200"}'
+        values: '0+1x15'
+      - series: 'traefik_service_requests_total{exported_service="invenio-invenio-api",code="404"}'
+        values: '0+1x15'
+    alert_rule_test:
+      - eval_time: 15m
+        alertname: TraefikHigh404Rate
+        exp_alerts: []
+
+  - name: sustained high-volume 404 surge alerts as warning
+    interval: 1m
+    input_series:
+      - series: 'traefik_service_requests_total{exported_service="invenio-invenio-api",code="200"}'
+        values: '0+14x20'
+      - series: 'traefik_service_requests_total{exported_service="invenio-invenio-api",code="404"}'
+        values: '0+6x20'
+    alert_rule_test:
+      - eval_time: 8m
+        alertname: TraefikHigh404Rate
+        exp_alerts: []
+      - eval_time: 15m
+        alertname: TraefikHigh404Rate
+        exp_alerts:
+          - exp_labels:
+              severity: warning
+            exp_annotations:
+              summary: "Traefik 404 rate is above 20%"
+              description: "More than 20% of Traefik responses (at least 25 in 5m) returned 404 for 10m. Check IngressRoute, network policies, and service endpoints."
+              runbook_url: "https://github.com/vityasyyy/invenio-rdm-gitops/blob/main/README.md#incident-triage"
+              dashboard: "https://grafana.vityasy.me/d/overview-invenio-rdm"
