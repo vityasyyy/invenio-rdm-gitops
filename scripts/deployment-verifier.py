@@ -18,7 +18,7 @@ MOVING_REVISIONS = {"main", "master", "HEAD"}
 SHA_RE = re.compile(r"^[0-9a-f]{40}$")
 BAD_HEALTH = {"Degraded", "Missing", "Progressing", "Unknown", "Suspended"}
 SAMPLES = 3
-INTERVAL = 30
+INTERVAL = 15
 TIMEOUT = 900
 REQUEST_TIMEOUT = 15
 

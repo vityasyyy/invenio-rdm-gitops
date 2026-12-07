@@ -341,6 +341,7 @@ main() {
   local want_invenio=0
   local want_cloudflared=0
   local want_ghcr=0
+  local want_image_updater=0
   local component
 
   if [[ $# -eq 0 ]]; then
