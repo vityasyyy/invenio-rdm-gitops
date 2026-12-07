@@ -15,7 +15,7 @@ metadata:
     argocd.argoproj.io/hook-delete-policy: BeforeHookCreation,HookSucceeded,HookFailed
 spec:
   backoffLimit: 0
-  activeDeadlineSeconds: 900
+  activeDeadlineSeconds: 300
   ttlSecondsAfterFinished: 300
   template:
     metadata:
@@ -46,7 +46,7 @@ spec:
       containers:
         - name: verify
           image: ghcr.io/vityasyyy/invenio-ugm:latest
-          imagePullPolicy: Always
+          imagePullPolicy: IfNotPresent
           command:
             - /bin/bash
             - -c
@@ -63,27 +63,41 @@ spec:
               python3 - <<'PY'
               import socket, time, urllib.request
 
+              # Each dependency gets a 60s wall-clock budget (180s total across 3),
+              # leaving >=120s inside activeDeadlineSeconds=300 for the 5 CLI checks.
+              WAIT_BUDGET_SECONDS = 60
+
               def wait_tcp(host, port, name):
-                  for i in range(60):
+                  deadline = time.monotonic() + WAIT_BUDGET_SECONDS
+                  attempt = 0
+                  while True:
+                      attempt += 1
                       try:
                           socket.create_connection((host, port), timeout=3).close()
                           print(f"{name} ready")
                           return
                       except Exception:
-                          print(f"Waiting for {name}... ({i+1}/60)")
-                          time.sleep(5)
-                  raise RuntimeError(f"{name} not available after 5 minutes")
+                          remaining = deadline - time.monotonic()
+                          if remaining <= 0:
+                              raise RuntimeError(f"{name} not available after {WAIT_BUDGET_SECONDS}s")
+                          print(f"Waiting for {name}... (attempt {attempt}, {int(remaining)}s left)")
+                          time.sleep(min(5, remaining))
 
               def wait_http(url, name):
-                  for i in range(60):
+                  deadline = time.monotonic() + WAIT_BUDGET_SECONDS
+                  attempt = 0
+                  while True:
+                      attempt += 1
                       try:
                           urllib.request.urlopen(url, timeout=3)
                           print(f"{name} ready")
                           return
                       except Exception:
-                          print(f"Waiting for {name}... ({i+1}/60)")
-                          time.sleep(5)
-                  raise RuntimeError(f"{name} not available after 5 minutes")
+                          remaining = deadline - time.monotonic()
+                          if remaining <= 0:
+                              raise RuntimeError(f"{name} not available after {WAIT_BUDGET_SECONDS}s")
+                          print(f"Waiting for {name}... (attempt {attempt}, {int(remaining)}s left)")
+                          time.sleep(min(5, remaining))
 
               wait_tcp("invenio-postgresql.invenio.svc.cluster.local", 5432, "PostgreSQL")
               wait_tcp("invenio-redis.invenio.svc.cluster.local", 6379, "Redis")

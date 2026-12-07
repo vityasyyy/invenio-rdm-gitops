@@ -211,3 +211,23 @@ class SetupLifecycleTests(unittest.TestCase):
         self.assertIn("initialization", operations.lower())
         self.assertIn("invenio-initialize", operations)
         self.assertIn("targeted", operations.lower())
+
+    def test_routine_hook_uses_if_not_present_and_consistent_wait_budget(self):
+        job = yaml.safe_load(SETUP.read_text())
+        self.assertEqual(
+            container(SETUP).get("imagePullPolicy"),
+            "IfNotPresent",
+            "digest-pinned hook should not force registry pulls on every sync",
+        )
+        deadline = job["spec"].get("activeDeadlineSeconds")
+        self.assertEqual(deadline, 300)
+        command = job_command(SETUP)
+        match = re.search(r"WAIT_BUDGET_SECONDS\s*=\s*(\d+)", command)
+        self.assertIsNotNone(match, "hook must declare explicit WAIT_BUDGET_SECONDS")
+        per_dep = int(match.group(1))
+        # 3 sequential dependency waits must leave >= 90s inside activeDeadlineSeconds for CLI checks.
+        self.assertLessEqual(per_dep * 3 + 90, deadline)
+
+    def test_sealed_secrets_script_initializes_want_image_updater(self):
+        script = (ROOT / "scripts/generate-sealed-secrets.sh").read_text()
+        self.assertIn("local want_image_updater=0", script)

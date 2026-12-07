@@ -783,6 +783,20 @@ class SummaryTests(unittest.TestCase):
         self.assertIn("demo", summary)
         self.assertIn(RELEASE, summary)
 
+    def test_default_stability_window_spans_reconciliation_interval(self):
+        window = (deployment_verifier.SAMPLES - 1) * deployment_verifier.INTERVAL
+        self.assertEqual(window, 30)
+
+    def test_deploy_verify_workflow_cancels_superseded_runs_per_ref(self):
+        import yaml
+
+        workflow = yaml.safe_load(
+            (ROOT / ".github/workflows/deploy-verify.yaml").read_text()
+        )
+        concurrency = workflow.get("concurrency") or {}
+        self.assertIn("github.ref", str(concurrency.get("group") or ""))
+        self.assertIs(concurrency.get("cancel-in-progress"), True)
+
 
 if __name__ == "__main__":
     unittest.main()
