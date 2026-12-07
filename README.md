@@ -11,10 +11,8 @@ ports.
 
 > New to the system? Read [Understanding this InvenioRDM GitOps
 > system](docs/architecture-guide.md) for the request path, ownership boundaries,
-> storage, recovery limits, and experiment design.
->
-> For the dated operational snapshot, placement, backup schedules and experiment
-> readiness, see [current verified state](docs/current-state.md).
+> storage, and recovery limits, or [operations](docs/operations.md) for
+> validation and day-to-day checks.
 
 ## Architecture
 
@@ -88,9 +86,8 @@ external-lb/
 docker/ugm/                 # Application image: Dockerfile, invenio.cfg, uWSGI
 site/ templates/ static/ assets/ translations/ app_data/  # Image build inputs
 scripts/                    # Bootstrap, verification, CI checks, tests
-docs/                       # Architecture guide, dated assessments, plans
+docs/                       # Architecture guide, repository map, operations
 .github/workflows/          # Validation, image build, deployment verification
-.opencode/                  # Agent conventions and workflow skills
 ```
 
 The canonical [repository map](docs/repository-map.md) lists component entrypoints,
@@ -98,13 +95,12 @@ renderers and consumers. AppProject RBAC lives in `k8s/infra/argocd/resources/`;
 cloudflared runtime lives in `k8s/infra/cloudflared/`, separately from Terraform.
 See [operations](docs/operations.md) for validation and recovery checks.
 
-### Source, generated, and legacy material
+### Source and generated material
 
 | Class | Paths | How to treat it |
 |---|---|---|
 | **Source of truth** | `argocd/`, `k8s/`, `external-lb/`, `docker/ugm/`, `app_data/`, `assets/`, `static/`, `templates/`, `translations/`, `scripts/`, `.github/workflows/` | Hand-edited, reviewed, and committed. Changes reach the cluster through ArgoCD or an image build. |
 | **Generated or runtime-only** | `rendered/` (gitignored CI output), Kubernetes Secrets decrypted from SealedSecrets, Velero `Backup`/`Restore` objects, CNPG `Backup` objects and PVCs, MinIO objects, application data, and an Image Updater override written through the ArgoCD API | Not committed. Do not edit it as if it were Git desired state; verify live ownership before changing it. |
-| **Legacy / historical** | `docs/cluster-assessment-*.md`, `docs/plans/completed/`, `site/.gitkeep` | Dated evidence or placeholders, not current deployment instructions. Use the current source and live checks for storage layout. |
 
 ## Delivery and reconciliation
 
@@ -442,14 +438,10 @@ printed. Recovery must not depend exclusively on a working ArgoCD installation.
 
 ## Contributing
 
-1. Create a branch from `main` and open a pull request; every change starts with
-   an issue and follows the repository's issue-to-PR workflow.
-2. Update the affected product docs in the same PR.
-3. Wait for the required validation checks; a docs-only PR still runs them.
-4. Merge with squash merge, then verify ArgoCD converged on the intended revision.
-5. Do not commit plan docs, plan-index updates, `WORKER-REPORT.md`, or other
-   process artifacts into the product history. Keep them untracked or outside the
-   repository.
+1. Create a branch from `main` and open a pull request.
+2. Update affected documentation and tests in the same PR.
+3. Wait for all required validation checks to pass.
+4. Squash-merge to `main`, then verify post-merge `Deploy Verify` and live ArgoCD convergence.
 
 ## License
 

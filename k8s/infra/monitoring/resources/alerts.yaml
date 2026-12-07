@@ -441,7 +441,7 @@ spec:
           annotations:
             summary: "More than 10% of Prometheus targets are down"
             description: "Over 10% of scrape targets are down for 10m. Monitoring itself has a blind spot; fix scraping before trusting dashboards."
-            runbook_url: "https://github.com/vityasyyy/invenio-rdm-gitops/blob/main/docs/plans/active/2026-09-08-monitoring-overhaul.md"
+            runbook_url: "https://github.com/vityasyyy/invenio-rdm-gitops/blob/main/README.md#incident-triage"
             dashboard: "https://grafana.vityasy.me/d/platform-health"
         - alert: KubeStateMetricsDown
           expr: up{job=~".*kube-state-metrics.*"} == 0
@@ -451,7 +451,7 @@ spec:
           annotations:
             summary: "kube-state-metrics is down"
             description: "kube-state-metrics is not being scraped. Most Kubernetes-state alerts and panels are blind until it recovers."
-            runbook_url: "https://github.com/vityasyyy/invenio-rdm-gitops/blob/main/docs/plans/active/2026-09-08-monitoring-overhaul.md"
+            runbook_url: "https://github.com/vityasyyy/invenio-rdm-gitops/blob/main/README.md#incident-triage"
             dashboard: "https://grafana.vityasy.me/d/platform-health"
         - alert: AlertmanagerNotificationsFailing
           expr: sum(rate(alertmanager_notifications_failed_total[10m])) > 0
@@ -461,7 +461,7 @@ spec:
           annotations:
             summary: "Alertmanager notifications are failing"
             description: "Alertmanager failed to deliver notifications in the last 10m. Discord delivery may be broken; check the Alertmanager logs and webhook secret."
-            runbook_url: "https://github.com/vityasyyy/invenio-rdm-gitops/blob/main/docs/plans/active/2026-09-08-monitoring-overhaul.md"
+            runbook_url: "https://github.com/vityasyyy/invenio-rdm-gitops/blob/main/README.md#incident-triage"
             dashboard: "https://grafana.vityasy.me/d/platform-health"
         - alert: AlertmanagerConfigFailed
           expr: alertmanager_config_last_reload_successful == 0
@@ -471,7 +471,7 @@ spec:
           annotations:
             summary: "Alertmanager configuration failed to reload"
             description: "The last Alertmanager configuration reload failed. Routing changes are not active; fix the config and check the operator logs."
-            runbook_url: "https://github.com/vityasyyy/invenio-rdm-gitops/blob/main/docs/plans/active/2026-09-08-monitoring-overhaul.md"
+            runbook_url: "https://github.com/vityasyyy/invenio-rdm-gitops/blob/main/README.md#incident-triage"
             dashboard: "https://grafana.vityasy.me/d/platform-health"
     - name: log-pipeline
       rules:

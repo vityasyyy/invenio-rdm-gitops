@@ -29,21 +29,16 @@ are never printed. The reply wait is not a total connection deadline: kubelet
 
 For future changes, deliver and verify a helper-bearing image **before** a
 probe command references it. Roll back probe commands independently if needed;
-do not add a silent missing-helper fallback. See
-[worker probe findings](worker-probe-findings.md). Do not infer sustained memory
-savings or experiment readiness from a successful ping alone.
+do not add a silent missing-helper fallback. Do not infer sustained memory
+savings from a successful ping alone.
 
-The six-hour background acceptance window is recorded in the findings. It does
-not verify loaded task progress: Redis `vocabularies` still held 264,140 messages
-on 29 October. Do not purge, unboundedly drain or submit synthetic tasks as a
-routine health check. Missing task/queue metrics are an evidence gap, not zero.
+Do not purge, unboundedly drain, or submit synthetic tasks as a routine health
+check. Missing task/queue metrics are an evidence gap, not zero.
 
 For backup status, use fully qualified `backups.velero.io` and
 `backups.postgresql.cnpg.io`; unqualified `backups` can select the wrong CRD.
-The 29 October daily PostgreSQL run completed. Actual Sunday Velero success is
-still pending 1 November 03:00 UTC; manual recovery proof does not replace it.
-The operational file backup remains suspended and has no successful point or
-restore proof; see [its runbook](#operational-s3-file-backup-suspended).
+See [operational S3 file backup](#operational-s3-file-backup-suspended) for the
+file-backup runbook.
 
 ## Day-to-day checks
 
@@ -61,9 +56,7 @@ Bootstrap is not a repair operation and must not be run on the existing cluster.
 
 Placement is chosen by the Kubernetes scheduler; node names in logs are current
 bindings, not fixed assignments. See
-[scheduling and placement](architecture-guide.md#scheduling-and-placement) and the
-[current verified state](current-state.md) for the recorded placement, schedules and
-experiment-readiness gates.
+[scheduling and placement](architecture-guide.md#scheduling-and-placement).
 
 Schema verification compares database revisions with Alembic's dependency-resolved
 heads through its API. Raw `heads` counts and arrow-formatted CLI output are not
