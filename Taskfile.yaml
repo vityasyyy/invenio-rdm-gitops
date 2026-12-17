@@ -13,12 +13,12 @@ tasks:
     desc: Lint YAML manifests under argocd/ and k8s/ (including rendered bootstrap chart)
     cmds:
       - yamllint argocd/ k8s/
-      - helm template apps argocd/bootstrap | yamllint -
+      - helm template apps argocd/apps | yamllint -
 
   render-bootstrap:
-    desc: Render all ArgoCD Applications from argocd/bootstrap Helm chart
+    desc: Render all ArgoCD Applications from argocd/apps Helm chart
     cmds:
-      - helm template apps argocd/bootstrap
+      - helm template apps argocd/apps
 
   render-diff:
     desc: Diff rendered ArgoCD bootstrap Applications against origin/main

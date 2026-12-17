@@ -1,4 +1,4 @@
-"""Load rendered ArgoCD Applications from argocd/bootstrap/ (or legacy argocd/apps/)."""
+"""Load rendered ArgoCD Applications from argocd/apps/ (or legacy argocd/apps/)."""
 
 from __future__ import annotations
 
@@ -97,8 +97,8 @@ def _render_bootstrap_app(name: str, app: dict[str, Any], defaults: dict[str, An
 
 
 def load_applications(root: Path) -> list[dict[str, Any]]:
-    """Return sorted ArgoCD Application dicts from argocd/bootstrap/values.yaml or argocd/apps/*.yaml."""
-    bootstrap_values = root / "argocd" / "bootstrap" / "values.yaml"
+    """Return sorted ArgoCD Application dicts from argocd/apps/values.yaml or argocd/apps/*.yaml."""
+    bootstrap_values = root / "argocd" / "apps" / "values.yaml"
     if bootstrap_values.is_file():
         data = yaml.safe_load(bootstrap_values.read_text()) or {}
         defaults = data.get("defaults") or {}
@@ -113,7 +113,7 @@ def load_applications(root: Path) -> list[dict[str, Any]]:
     if apps_dir.is_dir():
         return [yaml.safe_load(p.read_text()) for p in sorted(apps_dir.glob("*.yaml"))]
 
-    raise FileNotFoundError(f"No argocd/bootstrap/values.yaml or argocd/apps/ found under {root}")
+    raise FileNotFoundError(f"No argocd/apps/values.yaml or argocd/apps/ found under {root}")
 
 
 def load_application(root: Path, name: str) -> dict[str, Any]:

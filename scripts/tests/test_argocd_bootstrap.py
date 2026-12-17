@@ -27,7 +27,7 @@ class ArgoCDBootstrapTests(unittest.TestCase):
         if not shutil.which("helm"):
             self.skipTest("helm is not installed")
         rendered = subprocess.check_output(
-            ["helm", "template", "apps", str(ROOT / "argocd/bootstrap")],
+            ["helm", "template", "apps", str(ROOT / "argocd/apps")],
             text=True,
         )
         helm_apps = {d["metadata"]["name"]: d for d in yaml.safe_load_all(rendered) if d}
@@ -52,7 +52,7 @@ class ArgoCDBootstrapTests(unittest.TestCase):
                 "helm",
                 "template",
                 "apps",
-                str(ROOT / "argocd/bootstrap"),
+                str(ROOT / "argocd/apps"),
                 "--set",
                 "apps.invenio-bootstrap.autoSync=false",
             ],

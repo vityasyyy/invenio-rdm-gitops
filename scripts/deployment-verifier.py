@@ -104,7 +104,7 @@ def _metadata_name(path: Path) -> str:
 
 
 def _bootstrap_app_names(values_path: Path) -> list[str]:
-    """Parse enabled app keys from argocd/bootstrap/values.yaml using stdlib only."""
+    """Parse enabled app keys from argocd/apps/values.yaml using stdlib only."""
     in_apps = False
     apps_indent = 0
     current_app: str | None = None
@@ -153,7 +153,7 @@ def load_expected_inventory(root: Path) -> list[str]:
     if not root_path.is_file():
         raise ConfigurationError(f"{root_path}: root Application manifest not found")
 
-    bootstrap_values = root / "argocd" / "bootstrap" / "values.yaml"
+    bootstrap_values = root / "argocd" / "apps" / "values.yaml"
     apps_dir = root / "argocd" / "apps"
     if bootstrap_values.is_file():
         child_names = _bootstrap_app_names(bootstrap_values)

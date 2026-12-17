@@ -1,6 +1,6 @@
 extends: relaxed
 ignore: |
-  argocd/bootstrap/templates/
+  argocd/apps/templates/
 rules:
   line-length:
     max: 120
