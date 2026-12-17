@@ -208,7 +208,12 @@ def validate_resource_budget(root, errors):
 
 
 def validate_plugin_pair(root, errors):
-    app = yaml.safe_load((root / "argocd/apps/velero.yaml").read_text()) or {}
+    import sys
+
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    from argocd_apps import load_application
+
+    app = load_application(root, "velero")
     sources = ((app.get("spec") or {}).get("sources") or [])
     chart_versions = [
         source.get("targetRevision")
@@ -216,7 +221,7 @@ def validate_plugin_pair(root, errors):
         if isinstance(source, dict) and source.get("chart") == "velero"
     ]
     if len(chart_versions) != 1:
-        errors.append("argocd/apps/velero.yaml must reference exactly one Velero chart")
+        errors.append("velero ArgoCD Application must reference exactly one Velero chart")
         return
     velero_series = VELERO_CHART_SERIES.get(chart_versions[0])
     if not velero_series:

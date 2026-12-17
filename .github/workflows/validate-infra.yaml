@@ -49,7 +49,7 @@ jobs:
         uses: actions/cache@v4
         with:
           path: ~/.cache/helm/repository
-          key: helm-repos-${{ hashFiles('argocd/apps/*.yaml') }}
+          key: helm-repos-${{ hashFiles('argocd/bootstrap/values.yaml') }}
           restore-keys: helm-repos-
 
       - name: Add Helm repos
@@ -122,20 +122,38 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Install kube-linter
+      - name: Install helm, yq, and kube-linter
         run: |
+          curl -sL https://raw.githubusercontent.com/helm/helm/main/scripts/get-helm-3 | bash
+          curl -sL https://github.com/mikefarah/yq/releases/download/v4.45.1/yq_linux_amd64 -o /usr/local/bin/yq && chmod +x /usr/local/bin/yq
           wget https://github.com/stackrox/kube-linter/releases/download/v0.6.4/kube-linter-linux.tar.gz
           tar xzf kube-linter-linux.tar.gz
           sudo mv kube-linter /usr/local/bin/
 
+      - name: Render bootstrap chart Applications
+        run: |
+          python3 -m pip install -q PyYAML
+          mkdir -p /tmp/argocd-rendered/apps
+          cp argocd/root.yaml /tmp/argocd-rendered/root.yaml
+          helm template apps argocd/bootstrap > /tmp/argocd-rendered/all.yaml
+          python3 -c '
+          import yaml
+          from pathlib import Path
+          out = Path("/tmp/argocd-rendered/apps")
+          for doc in yaml.safe_load_all(Path("/tmp/argocd-rendered/all.yaml").read_text()):
+              if doc:
+                  name = doc["metadata"]["name"]
+                  (out / f"{name}.yaml").write_text(yaml.safe_dump(doc, sort_keys=False))
+          '
+
       - name: Lint ArgoCD manifests
-        run: kube-linter lint argocd/
+        run: kube-linter lint /tmp/argocd-rendered/root.yaml /tmp/argocd-rendered/apps/
 
       - name: Check all apps reference valid paths
         run: |
           echo "Checking ArgoCD apps reference existing paths..."
           failed=false
-          for f in argocd/apps/*.yaml; do
+          for f in /tmp/argocd-rendered/apps/*.yaml; do
             app_name=$(yq e '.metadata.name' "$f" 2>/dev/null)
             sources=$(yq e '.spec.sources // []' "$f" 2>/dev/null)
             if [ "$sources" = "[]" ]; then
@@ -181,7 +199,7 @@ jobs:
         run: |
           echo "Checking ArgoCD app source repos are permitted by their projects..."
           failed=false
-          for f in argocd/apps/*.yaml; do
+          for f in /tmp/argocd-rendered/apps/*.yaml; do
             app_name=$(yq e '.metadata.name' "$f" 2>/dev/null)
             project=$(yq e '.spec.project // "default"' "$f" 2>/dev/null)
 
@@ -245,12 +263,29 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Install helm and yq
+        run: |
+          curl -sL https://raw.githubusercontent.com/helm/helm/main/scripts/get-helm-3 | bash
+          curl -sL https://github.com/mikefarah/yq/releases/download/v4.45.1/yq_linux_amd64 -o /usr/local/bin/yq && chmod +x /usr/local/bin/yq
+
       - name: Check wave annotations
         run: |
+          set -o pipefail
+          python3 -m pip install -q PyYAML
+          mkdir -p /tmp/argocd-waves
+          helm template apps argocd/bootstrap | python3 -c '
+          import sys, yaml
+          from pathlib import Path
+          out = Path("/tmp/argocd-waves")
+          for doc in yaml.safe_load_all(sys.stdin):
+              if doc:
+                  name = doc["metadata"]["name"]
+                  (out / f"{name}.yaml").write_text(yaml.safe_dump(doc, sort_keys=False))
+          '
           echo "Sync wave ordering for ArgoCD apps:"
           echo ""
           failed=false
-          for f in argocd/apps/*.yaml; do
+          for f in /tmp/argocd-waves/*.yaml; do
             name=$(yq e '.metadata.name' "$f" 2>/dev/null)
             wave=$(yq e '.metadata.annotations."argocd.argoproj.io/sync-wave" // "0"' "$f" 2>/dev/null)
             project=$(yq e '.spec.project // "default"' "$f" 2>/dev/null)
@@ -258,7 +293,7 @@ jobs:
           done
           echo ""
           echo "Checking for ordering issues..."
-          for f in argocd/apps/*.yaml; do
+          for f in /tmp/argocd-waves/*.yaml; do
             name=$(yq e '.metadata.name' "$f" 2>/dev/null)
             wave=$(yq e '.metadata.annotations."argocd.argoproj.io/sync-wave" // "0"' "$f" 2>/dev/null)
             project=$(yq e '.spec.project // "default"' "$f" 2>/dev/null)

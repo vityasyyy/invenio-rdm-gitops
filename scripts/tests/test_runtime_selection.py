@@ -26,10 +26,14 @@ class RuntimeSelectionTests(unittest.TestCase):
                 ), f"{kind} is not excluded for {endpoint}")
 
     def test_custom_rules_match_prometheus_release_selector(self):
+        import sys
+        sys.path.insert(0, str(ROOT / "scripts"))
+        from argocd_apps import load_application
+
         rules = yaml.safe_load(
             (ROOT / "k8s/infra/monitoring/resources/alerts.yaml").read_text()
         )
-        app = yaml.safe_load((ROOT / "argocd/apps/monitoring.yaml").read_text())
+        app = load_application(ROOT, "monitoring")
         self.assertEqual(
             rules["metadata"].get("labels", {}).get("release"),
             app["metadata"]["name"],

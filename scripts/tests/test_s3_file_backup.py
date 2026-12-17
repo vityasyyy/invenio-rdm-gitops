@@ -1390,9 +1390,11 @@ class ManifestWiringTests(unittest.TestCase):
         self.assertEqual(data["s3-file-backup-config.json"], CONFIG.read_text())
 
     def test_rendered_cronjob_uses_the_generated_configmap_without_mirrors(self):
-        app = yaml.safe_load(
-            (ROOT / "argocd/apps/minio-extras.yaml").read_text()
-        )
+        import sys
+        sys.path.insert(0, str(ROOT / "scripts"))
+        from argocd_apps import load_application
+
+        app = load_application(ROOT, "minio-extras")
         self.assertEqual(app["spec"]["source"]["path"], "k8s/infra/minio")
         rendered = render(MINIO)
         configmap = next(

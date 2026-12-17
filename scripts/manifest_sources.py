@@ -1,9 +1,11 @@
 import argparse
 import json
 import subprocess
+import sys
 from pathlib import Path
 
-import yaml
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from argocd_apps import load_applications
 
 
 REPOSITORY = "https://github.com/vityasyyy/invenio-rdm-gitops.git"
@@ -11,8 +13,7 @@ REPOSITORY = "https://github.com/vityasyyy/invenio-rdm-gitops.git"
 
 def render_commands(root, charts=None):
     commands = []
-    for path in sorted((root / "argocd/apps").glob("*.yaml")):
-        app = yaml.safe_load(path.read_text())
+    for app in load_applications(root):
         name = app["metadata"]["name"]
         spec = app["spec"]
         sources = spec.get("sources", [spec.get("source", {})])
@@ -55,7 +56,7 @@ def render_commands(root, charts=None):
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Render the sources selected by argocd/apps without configuration mirrors")
+    parser = argparse.ArgumentParser(description="Render the sources selected by argocd/bootstrap without configuration mirrors")
     parser.add_argument("--output", type=Path, default=Path("rendered"))
     parser.add_argument("--charts", type=Path, help="Offline directory of pinned chart-version.tgz archives")
     parser.add_argument("--list", action="store_true", help="Validate sources and print commands without rendering")

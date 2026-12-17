@@ -6,7 +6,7 @@ and historical plans describe past observations, not current source locations.
 ```mermaid
 flowchart TD
     Bootstrap[Bootstrap script] --> Root[argocd/root.yaml]
-    Root --> Apps[argocd/apps]
+    Root --> Apps[argocd/bootstrap]
     Apps --> Helm[Pinned Helm chart]
     Apps --> Values[Component values.yaml]
     Apps --> Kustomize[Component kustomization.yaml]
@@ -21,8 +21,8 @@ values, a Kustomize directory, or both; values files are not Kubernetes resource
 
 | Path | Consumer / role |
 |---|---|
-| `argocd/root.yaml` | Root `apps` Application; selects `argocd/apps` |
-| `argocd/apps/*.yaml` | Application identities, destination, source versions/paths and ownership |
+| `argocd/root.yaml` | Root `apps` Application; selects `argocd/bootstrap` |
+| `argocd/bootstrap/values.yaml` | Declarative registry of all 17 child Applications (versions, paths, sync-waves, overrides) |
 | `k8s/apps/invenio/kustomization.yaml` | `invenio-bootstrap`; application resource list and shared image component |
 | `k8s/apps/invenio/image-pin/` | Single Git image digest component; ImageUpdater's Application override is applied after it |
 | `k8s/apps/invenio/initialization/` | Manual initialization Job and render Kustomization; excluded from automated sync |
@@ -56,8 +56,8 @@ obsolete unused file's extra probes or lock-deletion init container.
 
 ## Other authoritative inputs
 
-- `docker/ugm/`, `site/`, `templates/`, `static/`, `translations/`, `assets/` and
-  `app_data/`: application image inputs; image changes need a build.
+- `app/`: application image inputs (`Dockerfile`, `Pipfile`, `site/`, `templates/`,
+  `static/`, `translations/`, `assets/`, `app_data/`); image changes need a build.
 - `scripts/generate-sealed-secrets.sh`: outputs encrypted manifests to their
   component `resources/` directories; plaintext stays local and is never committed.
 - `.github/workflows/validate-infra.yaml`: CI entrypoint.

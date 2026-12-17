@@ -6,7 +6,7 @@ Traefik v3.6.11 — the ingress layer that sits between Cloudflare Tunnel and in
 
 Traefik is managed by **ArgoCD** using the Helm chart. The `values.yaml` file in this directory is the source of truth.
 
-ArgoCD Application: `argocd/apps/traefik.yaml`
+ArgoCD Application: `argocd/bootstrap/values.yaml` (`apps.traefik`)
 
 ### How It Works
 

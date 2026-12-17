@@ -6,13 +6,7 @@ on:
     tags:
       - 'v*'
     paths:
-      - 'docker/ugm/**'
-      - 'site/**'
-      - 'templates/**'
-      - 'static/**'
-      - 'translations/**'
-      - 'app_data/**'
-      - 'assets/**'
+      - 'app/**'
       - '.github/workflows/build-image.yaml'
   workflow_dispatch:
     inputs:
@@ -67,8 +61,8 @@ jobs:
       - name: Build and push Docker image
         uses: docker/build-push-action@v5
         with:
-          context: .
-          file: docker/ugm/Dockerfile
+          context: app
+          file: app/Dockerfile
           platforms: linux/amd64
           push: true
           tags: ${{ steps.meta.outputs.tags }}

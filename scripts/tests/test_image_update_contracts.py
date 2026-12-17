@@ -36,7 +36,11 @@ class ImageUpdateContractTests(unittest.TestCase):
         self.assertEqual(updater["spec"]["writeBackConfig"]["method"], "argocd")
 
     def test_application_has_no_static_override_competing_with_the_git_pin(self):
-        application = yaml.safe_load((ROOT / "argocd/apps/invenio-bootstrap.yaml").read_text())
+        import sys
+        sys.path.insert(0, str(ROOT / "scripts"))
+        from argocd_apps import load_application
+
+        application = load_application(ROOT, "invenio-bootstrap")
         source = application["spec"]["source"]
         self.assertEqual(source["path"], "k8s/apps/invenio")
         self.assertNotIn("kustomize", source)

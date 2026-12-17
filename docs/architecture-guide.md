@@ -69,10 +69,10 @@ from the cloudflared workload. See [operations](operations.md) for checks.
 
 | Class | Paths | Meaning |
 | --- | --- | --- |
-| Source of truth | `argocd/`, `k8s/`, `external-lb/`, `docker/ugm/`, `app_data/`, `assets/`, `static/`, `templates/`, `translations/`, `scripts/`, `.github/workflows/` | Hand-edited and reviewed. Changes reach the cluster through ArgoCD or an image build. |
+| Source of truth | `argocd/`, `k8s/`, `external-lb/`, `app/`, `scripts/`, `.github/workflows/` | Hand-edited and reviewed. Changes reach the cluster through ArgoCD or an image build. |
 | Generated or runtime-only | `rendered/` (gitignored CI output), Kubernetes Secrets produced by Sealed Secrets, Velero `Backup`/`Restore` objects, CNPG `Backup` objects and PVCs, MinIO objects, application data, and an Image Updater override written through the ArgoCD API | Not committed as desired state. Inspect ownership before changing it; a controller may recreate or overwrite it. |
 
-An image-baked configuration change, such as `docker/ugm/invenio.cfg`, requires a new image and deployment. A manifest-only change, an application ConfigMap change, or a live image-updater override follows a different path and does not necessarily rebuild the image.
+An image-baked configuration change, such as `app/invenio.cfg`, requires a new image and deployment. A manifest-only change, an application ConfigMap change, or a live image-updater override follows a different path and does not necessarily rebuild the image.
 
 ## 3. Machines and Kubernetes
 
@@ -198,7 +198,7 @@ ArgoCD is **not in the researcher request path**. If it stops, existing workload
 
 ## 6. App-of-apps and bootstrap
 
-`argocd/root.yaml` defines the root Application named `apps`, tracking `main` at `argocd/apps`. At inspection time it managed 17 child Applications: 18 Applications including the root.
+`argocd/root.yaml` defines the root Application named `apps`, tracking `main` at `argocd/bootstrap` (a Helm App-of-Apps chart driven by `argocd/bootstrap/values.yaml`). It renders 17 child Applications: 18 Applications including the root.
 
 ```mermaid
 flowchart TD

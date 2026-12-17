@@ -1,0 +1,92 @@
+{{- $defaults := .Values.defaults -}}
+{{- $repoURL := $defaults.repoURL -}}
+{{- $targetRevision := $defaults.targetRevision -}}
+{{- $destinationServer := $defaults.destinationServer -}}
+{{- $defaultSync := $defaults.syncPolicy -}}
+{{- range $name := (keys .Values.apps | sortAlpha) }}
+{{- $app := index $.Values.apps $name }}
+{{- $enabled := true }}
+{{- if hasKey $app "enabled" }}{{- $enabled = $app.enabled }}{{- end }}
+{{- if $enabled }}
+{{- $autoSync := true }}
+{{- if hasKey $app "autoSync" }}{{- $autoSync = $app.autoSync }}{{- end }}
+{{- $prune := $defaultSync.prune }}
+{{- if hasKey $app "prune" }}{{- $prune = $app.prune }}{{- end }}
+{{- $selfHeal := $defaultSync.selfHeal }}
+{{- if hasKey $app "selfHeal" }}{{- $selfHeal = $app.selfHeal }}{{- end }}
+{{- $syncOptions := default $defaultSync.syncOptions $app.syncOptions }}
+{{- $genPaths := list }}
+{{- if $app.path }}{{- $genPaths = append $genPaths (printf "/%s" $app.path) }}{{- end }}
+{{- if $app.sharedRefPath }}{{- $genPaths = append $genPaths (printf "/%s" $app.sharedRefPath) }}{{- end }}
+{{- if $app.extraPath }}{{- $genPaths = append $genPaths (printf "/%s" $app.extraPath) }}{{- end }}
+{{- range $vf := (default (list) $app.valueFiles) }}
+{{- $dir := printf "/%s" (dir $vf) }}
+{{- if not (has $dir $genPaths) }}{{- $genPaths = append $genPaths $dir }}{{- end }}
+{{- end }}
+---
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: {{ $name }}
+  namespace: argocd
+  annotations:
+    argocd.argoproj.io/sync-wave: {{ printf "%q" (toString (default "0" $app.syncWave)) }}
+    {{- if $genPaths }}
+    argocd.argoproj.io/manifest-generate-paths: {{ printf "%q" (join ";" $genPaths) }}
+    {{- end }}
+  {{- if $app.labels }}
+  labels:
+    {{- toYaml $app.labels | nindent 4 }}
+  {{- end }}
+spec:
+  project: {{ default "default" $app.project }}
+  {{- if $app.chart }}
+  sources:
+    - chart: {{ $app.chart }}
+      repoURL: {{ $app.chartRepo }}
+      targetRevision: {{ printf "%q" (toString $app.chartVersion) }}
+      {{- if $app.valueFiles }}
+      helm:
+        valueFiles:
+          {{- range $vf := $app.valueFiles }}
+          - {{ printf "$values/%s" $vf }}
+          {{- end }}
+      {{- end }}
+    - repoURL: {{ $repoURL }}
+      targetRevision: {{ $targetRevision }}
+      ref: values
+      {{- if $app.sharedRefPath }}
+      path: {{ $app.sharedRefPath }}
+      {{- end }}
+    {{- if $app.extraPath }}
+    - repoURL: {{ $repoURL }}
+      targetRevision: {{ $targetRevision }}
+      path: {{ $app.extraPath }}
+    {{- end }}
+  {{- else }}
+  source:
+    repoURL: {{ $repoURL }}
+    targetRevision: {{ $targetRevision }}
+    path: {{ $app.path }}
+  {{- end }}
+  destination:
+    server: {{ $destinationServer }}
+    namespace: {{ $app.namespace }}
+  {{- if $app.ignoreDifferences }}
+  ignoreDifferences:
+    {{- toYaml $app.ignoreDifferences | nindent 4 }}
+  {{- end }}
+  syncPolicy:
+    {{- if $autoSync }}
+    automated:
+      prune: {{ $prune }}
+      selfHeal: {{ $selfHeal }}
+    {{- end }}
+    syncOptions:
+      {{- toYaml $syncOptions | nindent 6 }}
+    {{- if $defaultSync.retry }}
+    retry:
+      {{- toYaml $defaultSync.retry | nindent 6 }}
+    {{- end }}
+{{- end }}
+{{- end }}

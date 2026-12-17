@@ -11,7 +11,7 @@ spec:
   source:
     repoURL: https://github.com/vityasyyy/invenio-rdm-gitops.git
     targetRevision: main
-    path: argocd/apps
+    path: argocd/bootstrap
   destination:
     server: https://kubernetes.default.svc
     namespace: argocd
@@ -22,4 +22,3 @@ spec:
     syncOptions:
       - CreateNamespace=true
       - ServerSideApply=true
-# trigger something

@@ -60,3 +60,19 @@ repos:
         language: system
         files: '.*\.yaml$'
         pass_filenames: true
+
+      - id: shellcheck
+        name: ShellCheck scripts
+        entry: bash
+        args:
+          - -c
+          - |
+            if ! command -v shellcheck &>/dev/null; then
+              echo "Skipping shellcheck: shellcheck not found in PATH"
+              exit 0
+            fi
+            shellcheck "$@"
+          - bash
+        language: system
+        files: '^scripts/.*\.sh$'
+        pass_filenames: true

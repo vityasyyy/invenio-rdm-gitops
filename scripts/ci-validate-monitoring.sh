@@ -345,7 +345,10 @@ for rel in ("k8s/dependencies/opensearch/values.yaml",):
         err(f"{rel}: chart ServiceMonitor must be disabled; the local monitor owns deduplication")
     if not (osv.get("plugins", {}).get("installList") or []):
         err(f"{rel}: plugins.installList must carry the verified exporter zip")
-argo_os = _load("argocd/apps/invenio-opensearch.yaml")
+from pathlib import Path
+sys.path.insert(0, os.path.join(REPO_ROOT, "scripts"))
+from argocd_apps import load_application
+argo_os = load_application(Path(REPO_ROOT), "invenio-opensearch")
 if argo_os["spec"]["sources"][0].get("helm") != {"valueFiles": ["$values/k8s/dependencies/opensearch/values.yaml"]}:
     err("OpenSearch must consume its authoritative values file without inline overrides")
 os_monitor = _load("k8s/dependencies/opensearch/resources/servicemonitor.yaml")
