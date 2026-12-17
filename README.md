@@ -42,7 +42,7 @@ invenio-rdm-gitops/
 ├── Taskfile.yaml                    # Standard local validation and operations tasks
 ├── argocd/
 │   ├── root.yaml                    # Root App-of-Apps Application (prune + selfHeal)
-│   └── bootstrap/                   # Bootstrap Helm chart (single values.yaml registry for 17 apps)
+│   └── apps/                        # Bootstrap Helm chart (single values.yaml registry for 17 apps)
 ├── k8s/
 │   ├── apps/invenio/                # InvenioRDM Kustomization, resources, config, image-pin/
 │   ├── dependencies/                # PostgreSQL (CNPG), Redis, OpenSearch

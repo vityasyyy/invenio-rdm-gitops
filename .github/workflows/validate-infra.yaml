@@ -49,7 +49,7 @@ jobs:
         uses: actions/cache@v4
         with:
           path: ~/.cache/helm/repository
-          key: helm-repos-${{ hashFiles('argocd/bootstrap/values.yaml') }}
+          key: helm-repos-${{ hashFiles('argocd/apps/values.yaml') }}
           restore-keys: helm-repos-
 
       - name: Add Helm repos
@@ -135,7 +135,7 @@ jobs:
           python3 -m pip install -q PyYAML
           mkdir -p /tmp/argocd-rendered/apps
           cp argocd/root.yaml /tmp/argocd-rendered/root.yaml
-          helm template apps argocd/bootstrap > /tmp/argocd-rendered/all.yaml
+          helm template apps argocd/apps > /tmp/argocd-rendered/all.yaml
           python3 -c '
           import yaml
           from pathlib import Path
@@ -273,7 +273,7 @@ jobs:
           set -o pipefail
           python3 -m pip install -q PyYAML
           mkdir -p /tmp/argocd-waves
-          helm template apps argocd/bootstrap | python3 -c '
+          helm template apps argocd/apps | python3 -c '
           import sys, yaml
           from pathlib import Path
           out = Path("/tmp/argocd-waves")

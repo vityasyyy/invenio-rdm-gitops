@@ -6,7 +6,7 @@ and historical plans describe past observations, not current source locations.
 ```mermaid
 flowchart TD
     Bootstrap[Bootstrap script] --> Root[argocd/root.yaml]
-    Root --> Apps[argocd/bootstrap]
+    Root --> Apps[argocd/apps]
     Apps --> Helm[Pinned Helm chart]
     Apps --> Values[Component values.yaml]
     Apps --> Kustomize[Component kustomization.yaml]
@@ -21,8 +21,8 @@ values, a Kustomize directory, or both; values files are not Kubernetes resource
 
 | Path | Consumer / role |
 |---|---|
-| `argocd/root.yaml` | Root `apps` Application; selects `argocd/bootstrap` |
-| `argocd/bootstrap/values.yaml` | Declarative registry of all 17 child Applications (versions, paths, sync-waves, overrides) |
+| `argocd/root.yaml` | Root `apps` Application; selects `argocd/apps` |
+| `argocd/apps/values.yaml` | Declarative registry of all 17 child Applications (versions, paths, sync-waves, overrides) |
 | `k8s/apps/invenio/kustomization.yaml` | `invenio-bootstrap`; application resource list and shared image component |
 | `k8s/apps/invenio/image-pin/` | Single Git image digest component; ImageUpdater's Application override is applied after it |
 | `k8s/apps/invenio/initialization/` | Manual initialization Job and render Kustomization; excluded from automated sync |

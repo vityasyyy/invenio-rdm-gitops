@@ -56,7 +56,7 @@ def render_commands(root, charts=None):
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Render the sources selected by argocd/bootstrap without configuration mirrors")
+    parser = argparse.ArgumentParser(description="Render the sources selected by argocd/apps without configuration mirrors")
     parser.add_argument("--output", type=Path, default=Path("rendered"))
     parser.add_argument("--charts", type=Path, help="Offline directory of pinned chart-version.tgz archives")
     parser.add_argument("--list", action="store_true", help="Validate sources and print commands without rendering")

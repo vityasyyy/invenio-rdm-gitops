@@ -198,7 +198,7 @@ ArgoCD is **not in the researcher request path**. If it stops, existing workload
 
 ## 6. App-of-apps and bootstrap
 
-`argocd/root.yaml` defines the root Application named `apps`, tracking `main` at `argocd/bootstrap` (a Helm App-of-Apps chart driven by `argocd/bootstrap/values.yaml`). It renders 17 child Applications: 18 Applications including the root.
+`argocd/root.yaml` defines the root Application named `apps`, tracking `main` at `argocd/apps` (a Helm App-of-Apps chart driven by `argocd/apps/values.yaml`). It renders 17 child Applications: 18 Applications including the root.
 
 ```mermaid
 flowchart TD

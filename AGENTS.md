@@ -8,7 +8,7 @@ stack on RKE2 (`btd`) via ArgoCD (App-of-Apps).
 | Path | Role |
 |---|---|
 | `argocd/root.yaml` | Root `apps` Application (`prune: true`, `selfHeal: true`) |
-| `argocd/bootstrap/` | Bootstrap Helm App-of-Apps chart (`values.yaml` registry for all 17 child Applications, sync-wave ordered, centralized `syncPolicy`/`retry` & `manifest-generate-paths`) |
+| `argocd/apps/` | Bootstrap Helm App-of-Apps chart (`values.yaml` registry for all 17 child Applications, sync-wave ordered, centralized `syncPolicy`/`retry` & `manifest-generate-paths`) |
 | `k8s/apps/invenio/` | InvenioRDM Deployments, Config, HPA, IngressRoutes, PostSync hook, `image-pin/` |
 | `k8s/dependencies/` | Stateful data layer: `postgresql` (CNPG), `opensearch`, `redis` |
 | `k8s/infra/` | Platform stack: `argocd`, `argocd-image-updater`, `alloy`, `cloudflared`, `loki`, `minio`, `monitoring`, `sealed-secrets`, `security`, `traefik`, `velero` |
