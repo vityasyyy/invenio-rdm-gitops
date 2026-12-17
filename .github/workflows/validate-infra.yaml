@@ -270,6 +270,7 @@ jobs:
 
       - name: Check wave annotations
         run: |
+          set -o pipefail
           python3 -m pip install -q PyYAML
           mkdir -p /tmp/argocd-waves
           helm template apps argocd/bootstrap | python3 -c '

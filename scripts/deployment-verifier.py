@@ -109,6 +109,7 @@ def _bootstrap_app_names(values_path: Path) -> list[str]:
     apps_indent = 0
     current_app: str | None = None
     current_indent = 0
+    child_indent: int | None = None
     enabled = True
     names: list[str] = []
 
@@ -121,8 +122,9 @@ def _bootstrap_app_names(values_path: Path) -> list[str]:
         if not stripped or stripped.startswith("#"):
             continue
         indent = len(raw) - len(raw.lstrip())
+        key_part = stripped.split("#", 1)[0].strip()
         if not in_apps:
-            if stripped == "apps:":
+            if key_part == "apps:":
                 in_apps = True
                 apps_indent = indent
             continue
@@ -130,14 +132,18 @@ def _bootstrap_app_names(values_path: Path) -> list[str]:
             break
         if current_app is None or indent <= current_indent:
             _flush()
-            key = stripped.split(":", 1)[0].strip().strip("'\"")
+            key = key_part.split(":", 1)[0].strip().strip("'\"")
             current_app = key
             current_indent = indent
+            child_indent = None
             enabled = True
-        elif stripped.startswith("enabled:"):
-            val = stripped.split(":", 1)[1].split("#", 1)[0].strip().lower()
-            if val == "false":
-                enabled = False
+        else:
+            if child_indent is None:
+                child_indent = indent
+            if indent == child_indent and re.match(r"^enabled\s*:", key_part):
+                val = key_part.split(":", 1)[1].strip().strip("'\"").lower()
+                if val == "false":
+                    enabled = False
     _flush()
     return names
 

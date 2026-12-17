@@ -14,9 +14,10 @@ from argocd_apps import load_applications
 
 def _load_verifier():
     spec = importlib.util.spec_from_file_location(
-        "deployment_verifier", ROOT / "scripts/deployment-verifier.py"
+        "deployment_verifier_bootstrap_test", ROOT / "scripts/deployment-verifier.py"
     )
     mod = importlib.util.module_from_spec(spec)
+    sys.modules[spec.name] = mod
     spec.loader.exec_module(mod)
     return mod
 
@@ -65,6 +66,30 @@ class ArgoCDBootstrapTests(unittest.TestCase):
         inventory = verifier.load_expected_inventory(ROOT)
         expected = sorted([a["metadata"]["name"] for a in load_applications(ROOT)] + ["apps"])
         self.assertEqual(inventory, expected)
+
+    def test_bootstrap_parser_ignores_nested_enabled_and_honors_direct_enabled_false(self):
+        import tempfile
+
+        verifier = _load_verifier()
+        sample = """
+defaults:
+  repoURL: https://example.com/repo.git
+apps: # comment
+  active-app:
+    nested:
+      enabled: false
+    path: k8s/a
+  disabled-app:
+    enabled: false
+    path: k8s/b
+  quoted-disabled:
+    enabled: "false"
+    path: k8s/c
+"""
+        with tempfile.TemporaryDirectory() as tmp:
+            p = Path(tmp) / "values.yaml"
+            p.write_text(sample)
+            self.assertEqual(verifier._bootstrap_app_names(p), ["active-app"])
 
 
 if __name__ == "__main__":

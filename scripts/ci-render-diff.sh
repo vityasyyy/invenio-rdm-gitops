@@ -12,7 +12,7 @@ helm template apps "$REPO_ROOT/argocd/bootstrap" > "$TMP_DIR/head.yaml"
 if git -C "$REPO_ROOT" show "$BASE_REF:argocd/bootstrap/Chart.yaml" >/dev/null 2>&1; then
   git -C "$REPO_ROOT" archive "$BASE_REF" argocd/bootstrap | tar -x -C "$TMP_DIR"
   helm template apps "$TMP_DIR/argocd/bootstrap" > "$TMP_DIR/base.yaml"
-elif git -C "$REPO_ROOT" ls-tree -d "$BASE_REF" argocd/apps >/dev/null 2>&1; then
+elif [ -n "$(git -C "$REPO_ROOT" ls-tree -d "$BASE_REF" argocd/apps)" ]; then
   git -C "$REPO_ROOT" archive "$BASE_REF" argocd/apps | tar -x -C "$TMP_DIR"
   for f in "$TMP_DIR"/argocd/apps/*.yaml; do
     echo "---"

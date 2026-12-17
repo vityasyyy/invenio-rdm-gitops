@@ -95,7 +95,7 @@ fi
 
 echo "    Secret created and verified."
 
-echo "==> Cloudflared DaemonSet is managed by ArgoCD (argocd/apps/cloudflared.yaml)"
+echo "==> Cloudflared DaemonSet is managed by ArgoCD (argocd/bootstrap/values.yaml)"
 echo "    ArgoCD will deploy the DaemonSet once it syncs."
 echo ""
 echo "==> Waiting for cloudflared pods to start (up to 180s)..."
