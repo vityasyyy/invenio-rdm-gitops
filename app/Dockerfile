@@ -6,26 +6,22 @@
 # Invenio usually needs.
 #
 # Adapted from gunturbudi/invenio-ugm for Kubernetes:
-#   - Build context is the repo root (not docker/ugm/) so instance-layer dirs
-#     (site/, templates/, static/, assets/, app_data/, translations/) resolve.
-#   - Pipfile/Pipfile.lock live in docker/ugm/ and are copied from there.
-#   - uwsgi ini files are copied from docker/ugm/ (HTTP socket, uid 1654 non-root).
-#
-# Note: It is important to keep the commands in this file in sync with the
-# bootstrap script located in ./scripts/bootstrap.
+#   - Build context is app/ so instance-layer dirs (site/, templates/, static/,
+#     assets/, app_data/, translations/) and Pipfile/uwsgi configs resolve cleanly.
+#   - uwsgi ini files use HTTP socket and non-root uid/gid 1654.
 
 FROM registry.cern.ch/inveniosoftware/almalinux:1
 
 COPY site ./site
-COPY docker/ugm/Pipfile docker/ugm/Pipfile.lock ./
+COPY Pipfile Pipfile.lock ./
 RUN pipenv install --deploy --system
 
-COPY ./docker/ugm/uwsgi_ui.ini ./docker/ugm/uwsgi_rest.ini ${INVENIO_INSTANCE_PATH}
-COPY ./docker/ugm/invenio.cfg ${INVENIO_INSTANCE_PATH}
-COPY ./docker/ugm/worker_healthcheck.py ${INVENIO_INSTANCE_PATH}
-COPY ./templates/ ${INVENIO_INSTANCE_PATH}/templates/
-COPY ./app_data/ ${INVENIO_INSTANCE_PATH}/app_data/
-COPY ./translations/ ${INVENIO_INSTANCE_PATH}/translations/
+COPY uwsgi_ui.ini uwsgi_rest.ini ${INVENIO_INSTANCE_PATH}
+COPY invenio.cfg ${INVENIO_INSTANCE_PATH}
+COPY worker_healthcheck.py ${INVENIO_INSTANCE_PATH}
+COPY templates/ ${INVENIO_INSTANCE_PATH}/templates/
+COPY app_data/ ${INVENIO_INSTANCE_PATH}/app_data/
+COPY translations/ ${INVENIO_INSTANCE_PATH}/translations/
 COPY ./ .
 
 RUN cp -r ./static/. ${INVENIO_INSTANCE_PATH}/static/ && \

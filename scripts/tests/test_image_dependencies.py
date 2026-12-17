@@ -5,8 +5,8 @@ from pathlib import Path
 
 
 ROOT = Path(__file__).resolve().parents[2]
-PIPFILE = ROOT / "docker/ugm/Pipfile"
-LOCKFILE = ROOT / "docker/ugm/Pipfile.lock"
+PIPFILE = ROOT / "app/Pipfile"
+LOCKFILE = ROOT / "app/Pipfile.lock"
 APP_CONFIG = ROOT / "k8s/apps/invenio/config/app-config.env"
 
 

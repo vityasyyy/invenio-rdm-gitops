@@ -103,15 +103,63 @@ def _metadata_name(path: Path) -> str:
     raise ConfigurationError(f"{path}: metadata.name not found")
 
 
+def _bootstrap_app_names(values_path: Path) -> list[str]:
+    """Parse enabled app keys from argocd/bootstrap/values.yaml using stdlib only."""
+    in_apps = False
+    apps_indent = 0
+    current_app: str | None = None
+    current_indent = 0
+    enabled = True
+    names: list[str] = []
+
+    def _flush() -> None:
+        if current_app and enabled:
+            names.append(current_app)
+
+    for raw in values_path.read_text(encoding="utf-8").splitlines():
+        stripped = raw.strip()
+        if not stripped or stripped.startswith("#"):
+            continue
+        indent = len(raw) - len(raw.lstrip())
+        if not in_apps:
+            if stripped == "apps:":
+                in_apps = True
+                apps_indent = indent
+            continue
+        if indent <= apps_indent:
+            break
+        if current_app is None or indent <= current_indent:
+            _flush()
+            key = stripped.split(":", 1)[0].strip().strip("'\"")
+            current_app = key
+            current_indent = indent
+            enabled = True
+        elif stripped.startswith("enabled:"):
+            val = stripped.split(":", 1)[1].split("#", 1)[0].strip().lower()
+            if val == "false":
+                enabled = False
+    _flush()
+    return names
+
+
 def load_expected_inventory(root: Path) -> list[str]:
-    apps_dir = root / "argocd" / "apps"
-    app_paths = sorted(apps_dir.glob("*.yaml"))
     root_path = root / "argocd" / "root.yaml"
-    if not app_paths:
-        raise ConfigurationError(f"{apps_dir}: no tracked Application manifests found")
     if not root_path.is_file():
         raise ConfigurationError(f"{root_path}: root Application manifest not found")
-    names = [_metadata_name(path) for path in app_paths] + [_metadata_name(root_path)]
+
+    bootstrap_values = root / "argocd" / "bootstrap" / "values.yaml"
+    apps_dir = root / "argocd" / "apps"
+    if bootstrap_values.is_file():
+        child_names = _bootstrap_app_names(bootstrap_values)
+        if not child_names:
+            raise ConfigurationError(f"{bootstrap_values}: no enabled applications found")
+    else:
+        app_paths = sorted(apps_dir.glob("*.yaml"))
+        if not app_paths:
+            raise ConfigurationError(f"{apps_dir}: no tracked Application manifests found")
+        child_names = [_metadata_name(path) for path in app_paths]
+
+    names = child_names + [_metadata_name(root_path)]
     duplicates = sorted({name for name in names if names.count(name) > 1})
     if duplicates:
         raise ConfigurationError("duplicate Application names: " + ", ".join(duplicates))

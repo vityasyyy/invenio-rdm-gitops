@@ -1,0 +1,230 @@
+defaults:
+  repoURL: https://github.com/vityasyyy/invenio-rdm-gitops.git
+  targetRevision: main
+  destinationServer: https://kubernetes.default.svc
+  syncPolicy:
+    prune: true
+    selfHeal: true
+    syncOptions:
+      - CreateNamespace=true
+      - ServerSideApply=true
+      - PrunePropagationPolicy=foreground
+    retry:
+      limit: 5
+      backoff:
+        duration: 5s
+        factor: 2
+        maxDuration: 3m
+
+# Declarative cluster application registry (ordered by sync-wave).
+# Set enabled: false to exclude an app or autoSync: false to pause automated sync.
+apps:
+  security-policies:
+    project: infra
+    namespace: argocd
+    syncWave: "-5"
+    labels:
+      app.kubernetes.io/name: infra
+      app.kubernetes.io/component: security
+    path: k8s/infra/security
+    syncOptions:
+      - PrunePropagationPolicy=foreground
+      - ServerSideApply=true
+
+  traefik:
+    project: infra
+    namespace: traefik
+    syncWave: "-4"
+    chart: traefik
+    chartRepo: https://traefik.github.io/charts
+    chartVersion: v39.0.6
+    valueFiles:
+      - k8s/infra/traefik/values.yaml
+    syncOptions:
+      - CreateNamespace=true
+      - ServerSideApply=true
+
+  argocd-self:
+    project: default
+    namespace: argocd
+    syncWave: "-3"
+    labels:
+      app.kubernetes.io/name: infra
+      app.kubernetes.io/component: argocd
+    path: k8s/infra/argocd
+    prune: false
+    syncOptions:
+      - PruneLast=true
+      - ApplyOutOfSyncOnly=true
+      - ServerSideApply=true
+    ignoreDifferences:
+      - group: apps
+        kind: Deployment
+        jqPathExpressions:
+          - .metadata.labels["app.kubernetes.io/instance"]
+      - group: apps
+        kind: StatefulSet
+        jqPathExpressions:
+          - .metadata.labels["app.kubernetes.io/instance"]
+
+  sealed-secrets:
+    project: infra
+    namespace: kube-system
+    syncWave: "-3"
+    labels:
+      app.kubernetes.io/name: infra
+      app.kubernetes.io/component: sealed-secrets
+    path: k8s/infra/sealed-secrets
+    prune: false
+    syncOptions:
+      - PrunePropagationPolicy=foreground
+
+  cloudflared:
+    project: infra
+    namespace: kube-system
+    syncWave: "-1"
+    labels:
+      app.kubernetes.io/name: infra
+      app.kubernetes.io/component: cloudflared
+    path: k8s/infra/cloudflared
+    syncOptions:
+      - PrunePropagationPolicy=foreground
+
+  minio:
+    project: infra
+    namespace: minio
+    syncWave: "1"
+    chart: minio
+    chartRepo: https://charts.min.io/
+    chartVersion: "5.4.0"
+    valueFiles:
+      - k8s/infra/minio/values.yaml
+    syncOptions:
+      - CreateNamespace=true
+      - ServerSideApply=true
+
+  argocd-image-updater:
+    project: infra
+    namespace: argocd
+    syncWave: "2"
+    path: k8s/infra/argocd-image-updater
+    syncOptions:
+      - ServerSideApply=true
+
+  minio-extras:
+    project: infra
+    namespace: minio
+    syncWave: "2"
+    path: k8s/infra/minio
+    syncOptions:
+      - CreateNamespace=true
+      - ServerSideApply=true
+
+  velero:
+    project: infra
+    namespace: velero
+    syncWave: "2"
+    chart: velero
+    chartRepo: https://vmware-tanzu.github.io/helm-charts
+    chartVersion: "11.4.0"
+    valueFiles:
+      - k8s/infra/velero/values.yaml
+    extraPath: k8s/infra/velero
+
+  loki:
+    project: infra
+    namespace: monitoring
+    syncWave: "5"
+    chart: loki
+    chartRepo: https://grafana.github.io/helm-charts
+    chartVersion: "6.24.0"
+    valueFiles:
+      - k8s/infra/loki/values.yaml
+
+  monitoring:
+    project: infra
+    namespace: monitoring
+    syncWave: "5"
+    chart: kube-prometheus-stack
+    chartRepo: https://prometheus-community.github.io/helm-charts
+    chartVersion: "69.6.0"
+    valueFiles:
+      - k8s/infra/monitoring/values.yaml
+    syncOptions:
+      - ServerSideApply=true
+      - PrunePropagationPolicy=foreground
+
+  alloy:
+    project: infra
+    namespace: monitoring
+    syncWave: "6"
+    chart: alloy
+    chartRepo: https://grafana.github.io/helm-charts
+    chartVersion: "1.14.0"
+    valueFiles:
+      - k8s/infra/alloy/values.yaml
+    extraPath: k8s/infra/alloy
+
+  monitoring-extras:
+    project: infra
+    namespace: monitoring
+    syncWave: "6"
+    path: k8s/infra/monitoring
+    syncOptions:
+      - CreateNamespace=true
+      - ServerSideApply=true
+
+  invenio-opensearch:
+    project: invenio
+    namespace: search
+    syncWave: "7"
+    chart: opensearch
+    chartRepo: https://opensearch-project.github.io/helm-charts/
+    chartVersion: "2.32.0"
+    valueFiles:
+      - k8s/dependencies/opensearch/values.yaml
+    sharedRefPath: k8s/dependencies/opensearch
+    ignoreDifferences:
+      - group: apps
+        kind: StatefulSet
+        jsonPointers:
+          - /metadata/annotations
+          - /spec/volumeClaimTemplates
+          - /spec/template/metadata/annotations
+
+  invenio-postgresql:
+    project: invenio
+    namespace: database
+    syncWave: "7"
+    chart: cloudnative-pg
+    chartRepo: https://cloudnative-pg.github.io/charts
+    chartVersion: "0.23.0"
+    valueFiles:
+      - k8s/dependencies/postgresql/values.yaml
+    sharedRefPath: k8s/dependencies/postgresql
+
+  invenio-redis:
+    project: invenio
+    namespace: redis
+    syncWave: "7"
+    path: k8s/dependencies/redis
+
+  invenio-bootstrap:
+    project: invenio
+    namespace: invenio
+    syncWave: "9"
+    path: k8s/apps/invenio
+    syncOptions:
+      - CreateNamespace=true
+      - PrunePropagationPolicy=foreground
+    ignoreDifferences:
+      - group: apps
+        kind: Deployment
+        name: invenio-worker
+        jsonPointers:
+          - /spec/replicas
+      - group: apps
+        kind: Deployment
+        name: invenio-web
+        jsonPointers:
+          - /spec/replicas

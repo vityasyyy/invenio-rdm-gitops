@@ -1,0 +1,5 @@
+apiVersion: v2
+name: argocd-bootstrap
+description: App-of-Apps Helm chart rendering all ArgoCD Applications for invenio-rdm-gitops
+type: application
+version: 0.1.0

@@ -35,8 +35,8 @@ ROOT = Path(__file__).resolve().parents[2]
 WORKER = ROOT / "k8s/apps/invenio/resources/invenio-worker-deployment.yaml"
 SCHEDULER = ROOT / "k8s/apps/invenio/resources/invenio-scheduler-deployment.yaml"
 APP_CONFIG = ROOT / "k8s/apps/invenio/config/app-config.env"
-DOCKERFILE = ROOT / "docker/ugm/Dockerfile"
-HEALTHCHECK = ROOT / "docker/ugm/worker_healthcheck.py"
+DOCKERFILE = ROOT / "app/Dockerfile"
+HEALTHCHECK = ROOT / "app/worker_healthcheck.py"
 
 BROKER_ENV = "INVENIO_CELERY_BROKER_URL"
 BROKER_URL = "redis://invenio-redis.invenio.svc.cluster.local:6379/0"
@@ -48,7 +48,7 @@ YAML = "application/yaml"
 def load_healthcheck():
     spec = importlib.util.spec_from_file_location("worker_healthcheck_probe", HEALTHCHECK)
     module = importlib.util.module_from_spec(spec)
-    # Keep the build context clean: bytecode would land in docker/ugm/.
+    # Keep the build context clean: bytecode would land in app/.
     previous, sys.dont_write_bytecode = sys.dont_write_bytecode, True
     try:
         spec.loader.exec_module(module)
@@ -267,7 +267,7 @@ class ImagePackagingTests(unittest.TestCase):
     def test_helper_is_copied_into_the_image(self):
         self.assertTrue(HEALTHCHECK.is_file())
         self.assertIn(
-            "COPY ./docker/ugm/worker_healthcheck.py ${INVENIO_INSTANCE_PATH}",
+            "COPY worker_healthcheck.py ${INVENIO_INSTANCE_PATH}",
             DOCKERFILE.read_text(),
         )
 

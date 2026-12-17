@@ -42,13 +42,13 @@ invenio-rdm-gitops/
 ├── Taskfile.yaml                    # Standard local validation and operations tasks
 ├── argocd/
 │   ├── root.yaml                    # Root App-of-Apps Application (prune + selfHeal)
-│   └── apps/                        # 17 child Applications (sync-wave ordered)
+│   └── bootstrap/                   # Bootstrap Helm chart (single values.yaml registry for 17 apps)
 ├── k8s/
 │   ├── apps/invenio/                # InvenioRDM Kustomization, resources, config, image-pin/
 │   ├── dependencies/                # PostgreSQL (CNPG), Redis, OpenSearch
 │   └── infra/                       # ArgoCD, monitoring, Loki, Alloy, MinIO, Velero, Traefik, security
 ├── external-lb/                     # Cloudflare Tunnel Terraform and bootstrap scripts
-├── docker/ugm/                      # Custom InvenioRDM container image build context
+├── app/                             # Custom InvenioRDM container image build context (Dockerfile, site, assets)
 ├── scripts/                         # CI validators, renderers, bootstrap, and unittest suite
 ├── docs/                            # Architecture guide, repository map, operations runbooks
 └── .github/workflows/               # Validate Infrastructure, Build Image, Deploy Verify

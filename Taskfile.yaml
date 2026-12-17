@@ -10,9 +10,25 @@ tasks:
       - task --list
 
   lint:
-    desc: Lint YAML manifests under argocd/ and k8s/
+    desc: Lint YAML manifests under argocd/ and k8s/ (including rendered bootstrap chart)
     cmds:
       - yamllint argocd/ k8s/
+      - helm template apps argocd/bootstrap | yamllint -
+
+  render-bootstrap:
+    desc: Render all ArgoCD Applications from argocd/bootstrap Helm chart
+    cmds:
+      - helm template apps argocd/bootstrap
+
+  render-diff:
+    desc: Diff rendered ArgoCD bootstrap Applications against origin/main
+    cmds:
+      - bash scripts/ci-render-diff.sh origin/main
+
+  shellcheck:
+    desc: Lint shell scripts under scripts/ with shellcheck
+    cmds:
+      - shellcheck scripts/*.sh
 
   test:
     desc: Run all Python contract and verifier unit tests
