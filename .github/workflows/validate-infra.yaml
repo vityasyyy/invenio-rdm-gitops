@@ -142,7 +142,8 @@ jobs:
           out = Path("/tmp/argocd-rendered/apps")
           for doc in yaml.safe_load_all(Path("/tmp/argocd-rendered/all.yaml").read_text()):
               if doc:
-                  (out / f"{doc[\"metadata\"][\"name\"]}.yaml").write_text(yaml.safe_dump(doc, sort_keys=False))
+                  name = doc["metadata"]["name"]
+                  (out / f"{name}.yaml").write_text(yaml.safe_dump(doc, sort_keys=False))
           '
 
       - name: Lint ArgoCD manifests
@@ -277,7 +278,8 @@ jobs:
           out = Path("/tmp/argocd-waves")
           for doc in yaml.safe_load_all(sys.stdin):
               if doc:
-                  (out / f"{doc[\"metadata\"][\"name\"]}.yaml").write_text(yaml.safe_dump(doc, sort_keys=False))
+                  name = doc["metadata"]["name"]
+                  (out / f"{name}.yaml").write_text(yaml.safe_dump(doc, sort_keys=False))
           '
           echo "Sync wave ordering for ArgoCD apps:"
           echo ""
