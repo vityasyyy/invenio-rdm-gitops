@@ -7,7 +7,6 @@ metadata:
   name: invenio-worker
   namespace: invenio
   annotations:
-    argocd.argoproj.io/sync-wave: "3"
   labels:
     app.kubernetes.io/name: invenio-worker
     app.kubernetes.io/part-of: invenio-rdm

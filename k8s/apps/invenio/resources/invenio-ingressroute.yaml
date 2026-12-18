@@ -4,7 +4,6 @@ metadata:
   name: invenio-ui
   namespace: invenio
   annotations:
-    argocd.argoproj.io/sync-wave: "4"
 spec:
   entryPoints:
     - web
@@ -24,7 +23,6 @@ metadata:
   name: invenio-api
   namespace: invenio
   annotations:
-    argocd.argoproj.io/sync-wave: "4"
 spec:
   entryPoints:
     - web

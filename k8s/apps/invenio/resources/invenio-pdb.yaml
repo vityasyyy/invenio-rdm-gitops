@@ -4,7 +4,6 @@ metadata:
   name: invenio-web-pdb
   namespace: invenio
   annotations:
-    argocd.argoproj.io/sync-wave: "4"
 spec:
   minAvailable: 1
   selector:
@@ -17,7 +16,6 @@ metadata:
   name: invenio-worker-pdb
   namespace: invenio
   annotations:
-    argocd.argoproj.io/sync-wave: "4"
 spec:
   minAvailable: 1
   selector:

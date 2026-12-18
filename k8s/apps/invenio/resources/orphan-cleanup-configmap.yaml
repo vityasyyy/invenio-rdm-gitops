@@ -4,7 +4,6 @@ metadata:
   name: invenio-orphan-cleanup-script
   namespace: invenio
   annotations:
-    argocd.argoproj.io/sync-wave: "3"
 data:
   cleanup.py: |
     """Delete S3 objects and DB file instances with no live object reference.

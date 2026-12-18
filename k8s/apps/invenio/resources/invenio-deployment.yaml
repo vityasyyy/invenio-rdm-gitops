@@ -6,7 +6,6 @@ metadata:
   name: invenio-web
   namespace: invenio
   annotations:
-    argocd.argoproj.io/sync-wave: "3"
   labels:
     app.kubernetes.io/name: invenio-web
     app.kubernetes.io/part-of: invenio-rdm
@@ -143,7 +142,6 @@ metadata:
   name: invenio-web
   namespace: invenio
   annotations:
-    argocd.argoproj.io/sync-wave: "3"
   labels:
     app.kubernetes.io/name: invenio-web
     app.kubernetes.io/part-of: invenio-rdm

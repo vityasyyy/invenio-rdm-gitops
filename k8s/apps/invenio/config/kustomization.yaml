@@ -13,4 +13,3 @@ configMapGenerator:
       - app-config.env
     options:
       annotations:
-        argocd.argoproj.io/sync-wave: "0"

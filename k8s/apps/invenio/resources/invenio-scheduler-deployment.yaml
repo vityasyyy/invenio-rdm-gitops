@@ -6,7 +6,6 @@ metadata:
   name: invenio-scheduler
   namespace: invenio
   annotations:
-    argocd.argoproj.io/sync-wave: "3"
   labels:
     app.kubernetes.io/name: invenio-scheduler
     app.kubernetes.io/part-of: invenio-rdm

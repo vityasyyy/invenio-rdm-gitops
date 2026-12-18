@@ -4,7 +4,6 @@ metadata:
   name: invenio-orphan-cleanup
   namespace: invenio
   annotations:
-    argocd.argoproj.io/sync-wave: "3"
   labels:
     app.kubernetes.io/name: invenio-orphan-cleanup
     app.kubernetes.io/part-of: invenio-rdm

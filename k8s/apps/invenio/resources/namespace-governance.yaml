@@ -4,7 +4,6 @@ metadata:
   name: invenio-quota
   namespace: invenio
   annotations:
-    argocd.argoproj.io/sync-wave: "0"
 spec:
   hard:
     requests.cpu: "6"
@@ -29,7 +28,6 @@ metadata:
   name: invenio-limits
   namespace: invenio
   annotations:
-    argocd.argoproj.io/sync-wave: "0"
 spec:
   limits:
     - default:

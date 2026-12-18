@@ -4,7 +4,6 @@ metadata:
   name: invenio-postgresql
   namespace: invenio
   annotations:
-    argocd.argoproj.io/sync-wave: "1"
   labels:
     app.kubernetes.io/component: dependency
     app.kubernetes.io/name: postgresql
@@ -18,7 +17,6 @@ metadata:
   name: invenio-redis
   namespace: invenio
   annotations:
-    argocd.argoproj.io/sync-wave: "1"
   labels:
     app.kubernetes.io/component: dependency
     app.kubernetes.io/name: redis
@@ -32,7 +30,6 @@ metadata:
   name: invenio-search
   namespace: invenio
   annotations:
-    argocd.argoproj.io/sync-wave: "1"
   labels:
     app.kubernetes.io/component: dependency
     app.kubernetes.io/name: search
